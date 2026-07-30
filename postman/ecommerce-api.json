@@ -1,0 +1,323 @@
+{
+  "info": {
+    "_postman_id": "ecommerce-api-collection-v1",
+    "name": "ShopMin E-Commerce API",
+    "description": "Complete REST API collection for ShopMin E-Commerce Application.\n\n## Setup\n1. Import this collection\n2. Import the included environment (ShopMin Environment)\n3. Set `base_url`, `auth_token`, and `admin_token` variables\n4. Run endpoints in order: Products → Auth → Orders → Checkout\n\n## Getting Tokens\n- Login via Supabase Auth (or use the frontend)\n- Copy the `access_token` from the login response\n- Set it as `auth_token` environment variable",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000", "type": "string" },
+    { "key": "auth_token", "value": "", "type": "string", "description": "Supabase JWT access token for regular user" },
+    { "key": "admin_token", "value": "", "type": "string", "description": "Supabase JWT access token for admin user" },
+    { "key": "product_id", "value": "", "type": "string" },
+    { "key": "order_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health",
+            "description": "Check if the API server is running"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"E-Commerce API is running\",\n  \"timestamp\": \"2024-01-01T00:00:00.000Z\",\n  \"environment\": \"development\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Products (Public)",
+      "item": [
+        {
+          "name": "GET /api/products — List All Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/products?page=1&limit=12",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Page number (default: 1)" },
+                { "key": "limit", "value": "12", "description": "Items per page (default: 12)" },
+                { "key": "category", "value": "", "description": "Filter by category", "disabled": true },
+                { "key": "search", "value": "", "description": "Search by product name", "disabled": true },
+                { "key": "min_price", "value": "", "description": "Minimum price filter", "disabled": true },
+                { "key": "max_price", "value": "", "description": "Maximum price filter", "disabled": true },
+                { "key": "sort", "value": "created_at", "description": "Sort field", "disabled": true },
+                { "key": "order", "value": "desc", "description": "Sort direction: asc or desc", "disabled": true }
+              ]
+            },
+            "description": "Fetch paginated list of active products with optional filtering and search"
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": \"uuid\",\n      \"name\": \"Kemeja Linen Putih\",\n      \"description\": \"Kemeja linen premium...\",\n      \"price\": 285000,\n      \"stock\": 50,\n      \"image_url\": \"https://...\",\n      \"category\": \"Fashion\",\n      \"is_active\": true,\n      \"created_at\": \"2024-01-01T00:00:00Z\"\n    }\n  ],\n  \"pagination\": {\n    \"total\": 10,\n    \"page\": 1,\n    \"limit\": 12,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/products/categories — Get Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/categories",
+            "description": "Get list of all unique product categories"
+          }
+        },
+        {
+          "name": "GET /api/products/:id — Get Product Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/{{product_id}}",
+            "description": "Get single product details by UUID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders (Requires Auth)",
+      "item": [
+        {
+          "name": "GET /api/orders/history — Order History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/orders/history?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "orders", "history"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Get paginated order history for the authenticated user"
+          }
+        },
+        {
+          "name": "POST /api/orders — Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data?.id) {",
+                  "  pm.collectionVariables.set('order_id', res.data.id);",
+                  "  console.log('Order ID saved:', res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product_id\": \"{{product_id}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"shipping_address\": {\n    \"name\": \"Budi Santoso\",\n    \"phone\": \"081234567890\",\n    \"address\": \"Jl. Contoh No. 123\",\n    \"city\": \"Jakarta\",\n    \"postal_code\": \"12345\"\n  },\n  \"notes\": \"Tolong dibungkus rapi\"\n}"
+            },
+            "url": "{{base_url}}/api/orders",
+            "description": "Create a new order. Prices are validated server-side against the database."
+          }
+        },
+        {
+          "name": "GET /api/orders/:id — Get Order Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": "{{base_url}}/api/orders/{{order_id}}",
+            "description": "Get details of a specific order (only own orders)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checkout (Requires Auth)",
+      "item": [
+        {
+          "name": "POST /api/checkout — Create Midtrans Snap Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\"\n}"
+            },
+            "url": "{{base_url}}/api/checkout",
+            "description": "Create a Midtrans Snap payment token for the specified order. Returns snap_token to open payment popup."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"snap_token\": \"xxxx-xxxx-xxxx\",\n    \"snap_redirect_url\": \"https://app.sandbox.midtrans.com/snap/...\",\n    \"order_id\": \"uuid\",\n    \"midtrans_order_id\": \"ORDER-ABCD1234-1700000000000\",\n    \"total_amount\": 285000\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Webhooks (Public)",
+      "item": [
+        {
+          "name": "POST /api/webhooks/midtrans — Payment Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_time\": \"2024-01-01 12:00:00\",\n  \"transaction_status\": \"settlement\",\n  \"transaction_id\": \"abc-123-def\",\n  \"status_message\": \"midtrans payment notification\",\n  \"status_code\": \"200\",\n  \"signature_key\": \"compute_sha512(order_id + status_code + gross_amount + server_key)\",\n  \"payment_type\": \"bank_transfer\",\n  \"order_id\": \"ORDER-ABCD1234-1700000000000\",\n  \"gross_amount\": \"285000.00\",\n  \"fraud_status\": \"accept\",\n  \"currency\": \"IDR\"\n}"
+            },
+            "url": "{{base_url}}/api/webhooks/midtrans",
+            "description": "Webhook endpoint called by Midtrans after payment. Signature is verified using SHA-512.\n\nFor testing locally, use ngrok to expose your server:\n```\nngrok http 5000\n```\nThen set the webhook URL in Midtrans Dashboard → Settings → Payment → Notification URL to your ngrok URL."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile (Requires Auth)",
+      "item": [
+        {
+          "name": "GET /api/profile — Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }],
+            "url": "{{base_url}}/api/profile"
+          }
+        },
+        {
+          "name": "PUT /api/profile — Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Budi Santoso\",\n  \"phone\": \"081234567890\",\n  \"address\": \"Jl. Contoh No. 123, Jakarta\"\n}"
+            },
+            "url": "{{base_url}}/api/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (Requires Admin Token)",
+      "item": [
+        {
+          "name": "GET /api/admin/dashboard — Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" }],
+            "url": "{{base_url}}/api/admin/dashboard",
+            "description": "Get dashboard statistics: total products, orders, revenue, users. Also returns recent orders and low stock products."
+          }
+        },
+        {
+          "name": "GET /api/admin/products — All Products (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/products?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "category", "value": "", "disabled": true }
+              ]
+            },
+            "description": "List all products including inactive ones (admin only)"
+          }
+        },
+        {
+          "name": "POST /api/admin/products — Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produk Baru\",\n  \"description\": \"Deskripsi produk baru yang menarik\",\n  \"price\": 250000,\n  \"stock\": 100,\n  \"image_url\": \"https://images.unsplash.com/photo-1560343090-f0409e92791a?w=800\",\n  \"category\": \"Fashion\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/products",
+            "description": "Create a new product (admin only)"
+          }
+        },
+        {
+          "name": "PUT /api/admin/products/:id — Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produk Diperbarui\",\n  \"price\": 275000,\n  \"stock\": 45,\n  \"is_active\": true\n}"
+            },
+            "url": "{{base_url}}/api/admin/products/{{product_id}}",
+            "description": "Update product details (partial update supported)"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/products/:id — Deactivate Product",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" }],
+            "url": "{{base_url}}/api/admin/products/{{product_id}}",
+            "description": "Soft-delete (deactivate) a product. Product is hidden from storefront but not permanently deleted."
+          }
+        },
+        {
+          "name": "GET /api/admin/orders — All Orders (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}", "type": "text" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/orders?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "paid", "disabled": true }
+              ]
+            },
+            "description": "List all orders across all users (admin only). Optional filter by status."
+          }
+        }
+      ]
+    }
+  ]
+}
