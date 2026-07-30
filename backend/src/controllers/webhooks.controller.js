@@ -73,27 +73,39 @@ const handleMidtransNotification = async (req, res) => {
     if (updateOrderError) throw updateOrderError;
 
     // ── Upsert transaction record ──────────────────────────────
-    const { error: transactionError } = await supabaseAdmin
-      .from('transactions')
-      .upsert(
-        {
-          order_id: order.id,
-          midtrans_transaction_id: midtransTransactionId,
-          payment_status: transactionStatus,
-          payment_method: paymentType,
-          payment_type: paymentType,
-          gross_amount: parseFloat(grossAmount),
-          fraud_status: fraudStatus || null,
-          paid_at: ['settlement', 'capture'].includes(transactionStatus)
-            ? (transactionTime ? new Date(transactionTime).toISOString() : new Date().toISOString())
-            : null,
-          expiry_time: expiryTime ? new Date(expiryTime).toISOString() : null,
-          raw_notification: notification,
-        },
-        { onConflict: 'order_id' }
-      );
+    const transactionPayload = {
+      order_id: order.id,
+      midtrans_transaction_id: midtransTransactionId,
+      payment_status: transactionStatus,
+      payment_method: paymentType,
+      payment_type: paymentType,
+      gross_amount: parseFloat(grossAmount),
+      fraud_status: fraudStatus || null,
+      paid_at: ['settlement', 'capture'].includes(transactionStatus)
+        ? (transactionTime ? new Date(transactionTime).toISOString() : new Date().toISOString())
+        : null,
+      expiry_time: expiryTime ? new Date(expiryTime).toISOString() : null,
+      raw_notification: notification,
+    };
 
-    if (transactionError) throw transactionError;
+    const { data: existingTx } = await supabaseAdmin
+      .from('transactions')
+      .select('id')
+      .eq('order_id', order.id)
+      .maybeSingle();
+
+    if (existingTx) {
+      const { error: txError } = await supabaseAdmin
+        .from('transactions')
+        .update(transactionPayload)
+        .eq('id', existingTx.id);
+      if (txError) throw txError;
+    } else {
+      const { error: txError } = await supabaseAdmin
+        .from('transactions')
+        .insert(transactionPayload);
+      if (txError) throw txError;
+    }
 
     // If payment failed/cancelled, restore stock
     if (['cancel', 'deny', 'expire'].includes(transactionStatus)) {

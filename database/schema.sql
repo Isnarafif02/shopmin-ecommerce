@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS public.order_items (
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.transactions (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  order_id UUID NOT NULL UNIQUE REFERENCES public.orders(id) ON DELETE CASCADE,
   midtrans_transaction_id VARCHAR(255),
   payment_status VARCHAR(100) DEFAULT 'pending',
   payment_method VARCHAR(100),
