@@ -239,9 +239,12 @@ CREATE INDEX IF NOT EXISTS idx_products_is_active ON public.products(is_active);
 -- ============================================================
 -- SEED DATA: Sample Products
 -- ============================================================
+-- ============================================================
+-- SEED DATA: Sample Products
+-- ============================================================
 INSERT INTO public.products (name, description, price, stock, image_url, category) VALUES
 (
-  'Kemeja Linen Putih',
+  'Kemeja Linen Putih Minimalis',
   'Kemeja linen premium dengan potongan slim fit. Bahan breathable cocok untuk aktivitas sehari-hari maupun formal.',
   285000,
   50,
@@ -249,68 +252,52 @@ INSERT INTO public.products (name, description, price, stock, image_url, categor
   'Fashion'
 ),
 (
-  'Celana Chino Beige',
-  'Celana chino berbahan premium dengan warna earth tone yang timeless. Tersedia dalam beberapa ukuran.',
+  'Celana Chino Slim Fit Beige',
+  'Celana chino berbahan cotton stretch premium dengan warna earth tone yang timeless.',
   320000,
   35,
   'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800',
   'Fashion'
 ),
 (
-  'Sneakers Putih Minimalis',
+  'Sneakers Urban Putih Minimalis',
   'Sneakers dengan desain bersih dan minimalis. Sol karet anti-slip, cocok untuk casual dan semi-formal.',
   459000,
   25,
   'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-  'Footwear'
+  'Fashion'
 ),
 (
-  'Tas Canvas Tote Bag',
-  'Tas tote bag kanvas tebal dengan kapasitas besar. Terdapat kantong dalam dan ritsleting.',
-  185000,
-  60,
-  'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800',
-  'Accessories'
-),
-(
-  'Jam Tangan Analog Minimalis',
-  'Jam tangan dengan dial putih bersih dan strap kulit coklat. Water resistant 30m.',
+  'Smartwatch Sport Series 8',
+  'Smartwatch kebugaran dengan monitor detak jantung, SpO2, pelacak tidur, dan layar AMOLED 1.8 inchi.',
   899000,
-  15,
+  20,
   'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800',
-  'Accessories'
+  'Gadget'
 ),
 (
-  'Earphones True Wireless',
-  'TWS earphones dengan active noise cancellation, battery life 24 jam dengan case. Konektivitas Bluetooth 5.3.',
+  'Earphones TWS Wireless Noise Cancelling',
+  'TWS earphones dengan active noise cancellation, battery life 24 jam dengan case. Bluetooth 5.3.',
   649000,
   40,
   'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800',
-  'Electronics'
+  'Elektronik'
 ),
 (
-  'Power Bank 20000mAh',
+  'Power Bank Fast Charge 20000mAh',
   'Power bank kapasitas besar dengan pengisian cepat 65W. Mendukung USB-C PD dan Quick Charge 3.0.',
   425000,
   45,
   'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=800',
-  'Electronics'
+  'Elektronik'
 ),
 (
-  'Notebook A5 Hardcover',
-  'Buku catatan hardcover premium dengan kertas 100gsm. 200 halaman, cocok untuk journaling dan sketsa.',
-  95000,
-  100,
-  'https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=800',
-  'Stationery'
-),
-(
-  'Mug Keramik Polos',
-  'Mug keramik 350ml dengan desain simpel dan elegan. Food-grade, microwave dan dishwasher safe.',
-  75000,
-  80,
-  'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800',
-  'Home & Living'
+  'Tas Canvas Tote Bag Eco',
+  'Tas tote bag kanvas tebal dengan kapasitas besar. Terdapat kantong dalam dan ritsleting.',
+  185000,
+  60,
+  'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800',
+  'Aksesoris'
 ),
 (
   'Kacamata Baca Anti-Bluelight',
@@ -318,7 +305,39 @@ INSERT INTO public.products (name, description, price, stock, image_url, categor
   245000,
   30,
   'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?w=800',
-  'Accessories'
+  'Aksesoris'
+),
+(
+  'Sepatu Lari Ultralight Running Shoes',
+  'Sepatu olahraga lari dengan bantalan empuk dan breathable mesh. Ringan untuk marathon atau gym.',
+  529000,
+  30,
+  'https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=800',
+  'Olahraga'
+),
+(
+  'Matras Yoga Non-Slip Eco Rubber',
+  'Matras yoga tebal 6mm dengan grip ekstra anti-selip. Bahan ramah lingkungan dan bebas bau.',
+  215000,
+  40,
+  'https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=800',
+  'Olahraga'
+),
+(
+  'Mug Keramik Minimalis 350ml',
+  'Mug keramik dengan desain simpel dan elegan. Food-grade, microwave & dishwasher safe.',
+  75000,
+  80,
+  'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=800',
+  'Home Living'
+),
+(
+  'Diffuser Aromaterapi Ultrasonic 500ml',
+  'Diffuser ruangan dengan lampu LED 7 warna dan timer otomatis. Keharuman tahan hingga 12 jam.',
+  299000,
+  25,
+  'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=800',
+  'Home Living'
 );
 
 -- ============================================================
